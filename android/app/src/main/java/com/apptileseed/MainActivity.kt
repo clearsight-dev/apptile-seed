@@ -118,6 +118,19 @@ class MainActivity : ReactActivity() {
             ViewCompat.onApplyWindowInsets(v, insets)
         }
 
+        // RN's StatusBar module replaces the decor view listener above, so the keyboard
+        // lift lives on the content view. decorFitsSystemWindows(false) stops adjustResize.
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { v, insets ->
+            val inPip = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && isInPictureInPictureMode
+            val imeBottom = if (insets.isVisible(WindowInsetsCompat.Type.ime()) && !inPip) {
+                insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            } else {
+                0
+            }
+            v.setPadding(0, 0, 0, maxOf(imeBottom - window.decorView.paddingBottom, 0))
+            insets
+        }
+
         // Handle push notification when app is launched from notification (cold start)
         intent?.let {
             Log.d(APPTILE_LOG_TAG, "Initial intent received on MainActivity: $it")
